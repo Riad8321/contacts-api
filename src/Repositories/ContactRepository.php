@@ -1,21 +1,32 @@
 <?php
 declare(strict_types=1);
 
-/**
- * GET /contacts
- */
-function listContacts(): array
+/* ContactRepository : accès aux données de la table contacts */
+
+function listContacts(int $page = 1, int $perPage = 20): array
 {
     $pdo = getDb();
-
+    
+    $page    = max(1, $page);
+    $perPage = max(1, min(100, $perPage));
+    $offset  = ($page - 1) * $perPage;
     
     $sql = "SELECT id, first_name, last_name, email, phone, company, notes,
                    created_at, updated_at
             FROM contacts
-            ORDER BY created_at DESC";
+            ORDER BY created_at DESC
+            LIMIT $perPage OFFSET $offset";
     
     $stmt = $pdo->query($sql);
     return $stmt->fetchAll();
+}
+
+function countContacts(): int
+{
+    $pdo = getDb();
+    $stmt = $pdo->query("SELECT COUNT(*) AS total FROM contacts");
+    $row = $stmt->fetch();
+    return (int) $row['total'];
 }
 
 function getContactById(int $id): ?array
