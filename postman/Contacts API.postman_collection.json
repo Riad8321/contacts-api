@@ -1,0 +1,355 @@
+{
+  "info": {
+    "_postman_id": "a98f936f-5e0c-4eea-8d1b-3105c7c8fd30",
+    "name": "Contacts API",
+    "description": "API REST de gestion de contacts en PHP natif + PDO + MySQL.\n\nLa collection couvre tous les endpoints avec les cas nominaux ET les cas d'erreur (400, 404, 409, 422, 405).\n\nVariable d'environnement à définir : `base_url` = http://contacts-api.local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "26587652"
+  },
+  "item": [
+    {
+      "name": "GET - Liste paginée",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/contacts?page=1&per_page=20",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "per_page",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "Liste paginée des contacts. Renvoie {data, meta}."
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Détail (existant)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/contacts/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts",
+            "1"
+          ]
+        },
+        "description": "Détail d'un contact existant. Renvoie 200 + objet."
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Détail (inexistant → 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/contacts/99999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts",
+            "99999"
+          ]
+        },
+        "description": "Contact inexistant. Renvoie 404 avec {error, id}."
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Création (succès → 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Riad\",\n  \"last_name\": \"DRAOUI\",\n  \"email\": \"riad.draoui@gmail.com\",\n  \"phone\": \"+3345225948\",\n  \"company\": \"Ace Agency\",\n  \"notes\": \"Développeur\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        },
+        "description": "Création d'un contact valide. Renvoie 201 + objet créé + header Location."
+      },
+      "response": []
+    },
+    {
+      "name": "POST - JSON malformé (→ 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"first_name\": \"Riad\""
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        },
+        "description": "JSON syntaxiquement invalide. Renvoie 400 (Bad Request)."
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Validation échouée (→ 422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"\",\n  \"last_name\": \"B\",\n  \"email\": \"pas-un-email\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        },
+        "description": "Données invalides (prénom vide + email invalide). Renvoie 422 avec TOUTES les erreurs en une fois."
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Email dupliqué (→ 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Anna\",\n  \"last_name\": \"Martin\",\n  \"email\": \"john@doe.com\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        },
+        "description": "Email déjà existant en base. Renvoie 409 Conflict. À tester APRÈS la création réussie."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Mise à jour (succès → 200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Riad\",\n  \"last_name\": \"DRAOUI\",\n  \"email\": \"riad.draoui@gmail.com\",\n  \"phone\": \"+33645225948\",\n  \"company\": \"Ace Agency\",\n  \"notes\": \"Ace Agency\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts",
+            "1"
+          ]
+        },
+        "description": "Mise à jour complète d'un contact existant. PUT remplace TOUT (sémantique REST)."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Contact inexistant (→ 404)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"X\",\n  \"last_name\": \"Y\",\n  \"email\": \"x@y.fr\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts/99999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts",
+            "99999"
+          ]
+        },
+        "description": "PUT sur un id inexistant. Renvoie 404."
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Suppression (succès → 204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/contacts/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts",
+            "1"
+          ]
+        },
+        "description": "Suppression réussie. Renvoie 204 No Content (pas de body)."
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Contact inexistant (→ 404)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/contacts/99999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts",
+            "99999"
+          ]
+        },
+        "description": "DELETE sur un id inexistant. Renvoie 404."
+      },
+      "response": []
+    },
+    {
+      "name": "PATCH /contacts (→ 405 + header Allow)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contacts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        },
+        "description": "Méthode PATCH non supportée. Renvoie 405 avec header `Allow: GET, POST`."
+      },
+      "response": []
+    },
+    {
+      "name": "Route inconnue (→ 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/users/1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "1"
+          ]
+        },
+        "description": "URL inexistante. Renvoie 404 'Route not found'."
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://contacts-api.local"
+    }
+  ]
+}
