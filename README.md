@@ -5,7 +5,7 @@ API REST de gestion de contacts en **PHP natif + PDO + MySQL**
 ## Stack
 - **PHP** 8.3.30(natif, sans framework)
 - **MySQL**
-- **Apache** (XAMPP en local)
+- **Apache** (MAMP en local sur Mac OS Intel)
 - **PDO** pour la couche d'accès aux données
 - **Aucune dépendance Composer**
 
